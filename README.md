@@ -2,7 +2,7 @@
 
 > 모방학습으로 만든 VLA는 비슷한 잡기 실수를 자주 반복한다. VLA를 재학습하지 않고, VLA가 무작위로 뽑던 **초기 noise를 강화학습(SAC) 정책이 상황에 맞게 골라** 로봇의 잡기(grasp) 성공률을 높인다.
 
-강화학습 수업 기말 프로젝트 (1인). **보고서(PPT): [PDF](report/report.pdf) · [PPTX](report/report.pptx)**
+강화학습 수업 기말 프로젝트 (2인). **보고서(PPT): [PDF](report/report.pdf) · [PPTX](report/report.pptx)**
 
 ## 과제 항목별 위치
 
