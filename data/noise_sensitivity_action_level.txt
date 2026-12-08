@@ -1,0 +1,8 @@
+22 pick steps, K=24 noise draws per condition; joints in rad
+query      cond     n  end_std max-joint path_std  motion  ratio close row close sd closes done<10
+pre        gauss   22   0.0071    0.0171   0.0054  0.0751   0.23      11.8     0.95   0.36    0.00
+pre        row1    22   0.0182    0.0426   0.0135  0.0755   0.45      12.0     1.70   0.34    0.00
+pre        row2    22   0.2415    0.3759   0.1866  0.0850   3.09      10.6     2.43   0.30    0.08
+last_open  gauss   21   0.0010    0.0019   0.0010  0.0008   1.51       4.1     0.36   1.00    0.05
+last_open  row1    21   0.0021    0.0048   0.0019  0.0015   1.36       4.1     0.64   1.00    0.05
+last_open  row2    21   0.1331    0.2013   0.0985  0.0271   5.09       4.1     1.64   0.95    0.09

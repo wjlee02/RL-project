@@ -1,0 +1,80 @@
+=== 1. Steerability (rb26, same pick start state, only the pick's noise row changes) ===
+determinism: two runs with identical noise agree on 100% of seeds (26 seeds)
+  handle: held count over 6 rows per seed [8, 1, 2, 3, 4, 6, 2] -> noise alone flips 62% of seeds; random-row mean 0.46, oracle best-of-6 0.69
+  object: held count over 6 rows per seed [2, 3, 1, 1, 2, 2, 15] -> noise alone flips 35% of seeds; random-row mean 0.74, oracle best-of-6 0.92
+
+=== 2. Main comparison (rb26, 26 seeds; SAC = all evaluated checkpoints of all runs pooled per seed) ===
+  default VLA noise (3 draws)  handle 0.55  object 0.72
+  random noise rows (6)        handle 0.46  object 0.74
+  SAC v2 paper settings        handle 0.52  object 0.74
+  SAC v3 stabilized            handle 0.54  object 0.82
+  context-free (diverged run)  handle 0.41  object 0.68
+
+=== 3. Paired tests over env seeds (diff [bootstrap 95% CI], seeds better/worse, sign test p) ===
+  [handle]
+    SAC v2 paper settings        0.52 vs default VLA noise 0.55:  -3.5 pt [-15.6, +9.0]  10/15  p 0.424
+    SAC v2 paper settings        0.52 vs random noise rows 0.46:  +5.5 pt [-6.5, +17.0]  14/10  p 0.541
+    SAC v3 stabilized            0.54 vs default VLA noise 0.55:  -1.1 pt [-17.3, +15.4]  6/8  p 0.791
+    SAC v3 stabilized            0.54 vs random noise rows 0.46:  +7.9 pt [-8.1, +23.8]  14/7  p 0.189
+    SAC v3 last checkpoint only  0.55 vs default VLA noise 0.55:  +0.0 pt [-17.9, +17.9]  7/7  p 1.000
+    SAC v3 last checkpoint only  0.55 vs random noise rows 0.46:  +9.0 pt [-7.7, +25.6]  14/5  p 0.064
+    context-free (diverged run)  0.41 vs default VLA noise 0.55: -14.5 pt [-22.9, -5.3]  4/18  p 0.004
+    context-free (diverged run)  0.41 vs random noise rows 0.46:  -5.5 pt [-16.5, +4.7]  10/13  p 0.678
+  [object]
+    SAC v2 paper settings        0.74 vs default VLA noise 0.72:  +2.5 pt [-4.3, +10.7]  9/15  p 0.307
+    SAC v2 paper settings        0.74 vs random noise rows 0.74:  -0.1 pt [-5.9, +6.4]  9/16  p 0.230
+    SAC v3 stabilized            0.82 vs default VLA noise 0.72: +10.4 pt [+4.0, +18.0]  9/1  p 0.021
+    SAC v3 stabilized            0.82 vs random noise rows 0.74:  +7.8 pt [+2.5, +13.8]  11/1  p 0.006
+    SAC v3 last checkpoint only  0.77 vs default VLA noise 0.72:  +5.1 pt [-1.3, +12.8]  4/1  p 0.375
+    SAC v3 last checkpoint only  0.77 vs random noise rows 0.74:  +2.6 pt [-3.8, +9.0]  7/4  p 0.549
+    context-free (diverged run)  0.68 vs default VLA noise 0.72:  -4.2 pt [-9.9, +2.2]  5/16  p 0.027
+    context-free (diverged run)  0.68 vs random noise rows 0.74:  -6.8 pt [-13.1, -0.1]  5/17  p 0.017
+
+=== 4. Learning curves (rb26): held rate at the first evaluated checkpoint >= target ===
+  sac_v2               handle 0.55±0.24 0.54±0.10 0.56±0.11 0.50±0.19 0.55±0.11 0.38±0.76
+  sac_v2               object 0.77±0.17 0.78±0.06 0.85±0.17 0.67±0.69 0.79±0.06 0.59±0.86
+  sac_v3               handle 0.50±0.10 0.54±0.10 0.56±0.06 0.54±0.19 0.58±0.10 0.53±0.15
+  sac_v3               object 0.83±0.06 0.78±0.11 0.82±0.06 0.83±0.24 0.88±0.17 0.79±0.15
+  sac_v3_context_free  handle 0.46 0.54 0.00 0.38 0.35 0.54
+  sac_v3_context_free  object 0.69 0.88 0.23 0.62 0.69 0.81
+
+=== 5. All 50 standard seeds: rb26 (failure-prone) vs x24 (the other 24) ===
+  [handle]
+    rb26      n=26: default 0.55 | SAC v3 0.54 (-1.1 pt [-17.3,+15.4], p 0.791) | context-free (diverged run) 0.41 (-14.5 pt, p 0.004)
+    x24       n=24: default 0.49 | SAC v3 0.47 (-2.6 pt [-19.8,+14.9], p 1.000) | context-free (diverged run) 0.37 (-12.4 pt, p 0.049)
+    rb26+x24  n=50: default 0.52 | SAC v3 0.51 (-1.8 pt [-13.4,+10.3], p 0.720) | context-free (diverged run) 0.39 (-13.5 pt, p 0.000)
+  [object]
+    rb26      n=26: default 0.72 | SAC v3 0.82 (+10.4 pt [+4.0,+18.0], p 0.021) | context-free (diverged run) 0.68 (-4.2 pt, p 0.027)
+    x24       n=24: default 0.97 | SAC v3 0.96 (-1.2 pt [-3.5,+1.0], p 0.625) | context-free (diverged run) 0.79 (-18.7 pt, p 0.000)
+    rb26+x24  n=50: default 0.84 | SAC v3 0.89 (+4.8 pt [+1.1,+9.2], p 0.180) | context-free (diverged run) 0.73 (-11.1 pt, p 0.000)
+
+=== 6. Random-noise test (rb26; noise only on picks, other queries random): held rate per condition ===
+  b1_s0    handle 0.62  object 0.65  (episodes with an unchecked pick: 0%)
+  b1_s1    handle 0.62  object 0.73  (episodes with an unchecked pick: 0%)
+  b1_s2    handle 0.54  object 0.69  (episodes with an unchecked pick: 0%)
+  b1_s3    handle 0.38  object 0.69  (episodes with an unchecked pick: 0%)
+  b1_s4    handle 0.54  object 0.62  (episodes with an unchecked pick: 0%)
+  b1_s5    handle 0.62  object 0.69  (episodes with an unchecked pick: 0%)
+  b2_s0    handle 0.19  object 0.38  (episodes with an unchecked pick: 31%)
+  b2_s1    handle 0.19  object 0.19  (episodes with an unchecked pick: 35%)
+  none_r0  handle 0.50  object 0.77  (episodes with an unchecked pick: 0%)
+  none_r1  handle 0.69  object 0.73  (episodes with an unchecked pick: 0%)
+  none_r2  handle 0.62  object 0.73  (episodes with an unchecked pick: 0%)
+
+=== 7. v1 (stalled picks were dropped instead of failed): held rate per checkpoint (rb26) ===
+   1008 transitions: handle 0.46  object 0.85
+   2007 transitions: handle 0.54  object 0.85
+   4002 transitions: handle 0.46  object 0.88
+   5751 transitions: handle 0.62  object 0.88
+   6002 transitions: handle 0.58  object 0.88
+   8005 transitions: handle 0.00  object 0.04
+
+=== 8. Training stability (data/training_log.csv): the return is at most 1 plus a small entropy bonus, so |Q| > 100 = diverged ===
+  v1 (stall bug), seed 0       max |Q|       13.3   stable
+  v2 paper settings, seed 0    max |Q|       3.38   stable
+  v2 paper settings, seed 1    max |Q|   1.15e+07   DIVERGED
+  v2 paper settings, seed 2    max |Q|       3.42   stable
+  v3 stabilized, seed 0        max |Q|       3.49   stable
+  v3 stabilized, seed 1        max |Q|        3.3   stable
+  v3 stabilized, seed 2        max |Q|       3.77   stable
+  v3 context-free, seed 3      max |Q|   5.04e+05   DIVERGED
