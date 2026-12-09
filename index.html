@@ -76,6 +76,7 @@ th{font-weight:600;white-space:nowrap;width:8em}
 #seeds svg{display:block;width:100%}
 .key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14.5px;color:var(--ink2);margin:4px 0 0}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.key .ln{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.5;padding:7px 11px;border-radius:7px;opacity:0;white-space:nowrap}
 figure{margin:36px 0 0}
 figure img{width:100%;height:auto;display:block}
@@ -158,7 +159,8 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
   <p class="note" style="margin-top:14px">이전 실험에서 잡기 실패가 있었던 26개 seed의 첫 시도 성공률이다. SAC는 RL seed 3개의 1k~6k 체크포인트를 모두 합친 값이다. 마지막 체크포인트만 보면 물체 잡기는 +5.1%p이고 유의하지 않다.</p>
 
   <h3>상황(seed)마다 얼마나 달라졌나</h3>
-  <div class="key"><span><i style="background:#8a8985"></i>기본 noise</span><span><i style="background:#2a78d6"></i>SAC v3</span></div>
+  <p class="intro">한 줄이 seed 하나다. 점은 그 seed에서 첫 시도에 잡은 비율이고, 회색은 기본 noise(3번 시도), 파랑은 SAC v3(체크포인트 19개)이다.</p>
+  <div class="key"><span><i style="background:#8a8985"></i>기본 noise</span><span><i style="background:#2a78d6"></i>SAC v3</span><span><b class="ln" style="background:#2a78d6"></b>좋아짐</span><span><b class="ln" style="background:#eb6834"></b>나빠짐</span><span><b class="ln" style="background:#cfcec9"></b>같음</span></div>
   <div id="seeds"><div id="tip"></div></div>
 
   <figure><img src="figures/fig2_learning_curves.png" alt="학습량에 따른 잡기 성공률 그래프" loading="lazy"><figcaption>학습곡선. 물체 잡기에서 SAC v3(파랑)의 평균은 모든 체크포인트에서 기본선(0.72)보다 높다. 띠는 RL seed 3개의 95% 신뢰구간이다.</figcaption></figure>
@@ -229,10 +231,11 @@ var kind='object',rows=LAB.map(function(l,j){
   var d=document.createElement('div');d.className='bar '+CLS[j];
   d.innerHTML='<span>'+l+'</span><div class="track"><div class="fill"></div></div><b></b>';$('bars').appendChild(d);return d});
 function seeds(){
-  var box=$('seeds'),W=box.clientWidth,L=64,R=18,T=26,rh=19,S=SEED[kind],H=T+S.length*rh+8;
+  var box=$('seeds'),W=box.clientWidth,L=64,R=18,T=26,rh=19,S=SEED[kind],B=T+S.length*rh,H=B+34;
   function X(v){return L+v*(W-L-R)}
   var h='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="seed별 기본 noise와 SAC v3의 성공률">';
-  [0,.25,.5,.75,1].forEach(function(v){h+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+(T-6)+'" y2="'+(H-6)+'" stroke="#e4e3de"/><text x="'+X(v)+'" y="13" font-size="12.5" fill="#50535a" text-anchor="middle">'+v+'</text>'});
+  [0,.25,.5,.75,1].forEach(function(v){h+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+(T-6)+'" y2="'+(B+2)+'" stroke="#e4e3de"/><text x="'+X(v)+'" y="13" font-size="12.5" fill="#50535a" text-anchor="middle">'+v+'</text>'});
+  h+='<text x="'+X(.5)+'" y="'+(H-6)+'" font-size="13" fill="#50535a" text-anchor="middle">첫 시도에 잡은 비율 (0 = 전부 놓침, 1 = 전부 잡음)</text><text x="0" y="13" font-size="12" fill="#8a8985">seed</text>';
   S.forEach(function(s,j){var y=T+j*rh+6,a=X(s[1]),b=X(s[2]),col=s[2]>s[1]+.001?'#2a78d6':s[2]<s[1]-.001?'#eb6834':'#cfcec9';
     h+='<g data-j="'+j+'"><rect x="0" y="'+(y-rh/2)+'" width="'+W+'" height="'+rh+'" fill="transparent"/><text x="0" y="'+(y+4)+'" font-size="12" fill="#50535a">'+s[0]+'</text><line x1="'+a+'" x2="'+b+'" y1="'+y+'" y2="'+y+'" stroke="'+col+'" stroke-width="2.5" opacity=".75"/><circle cx="'+a+'" cy="'+y+'" r="5.5" fill="#8a8985" stroke="#fcfcfb" stroke-width="1.5"/><circle cx="'+b+'" cy="'+y+'" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>'});
   var old=box.querySelector('svg');if(old)old.remove();
