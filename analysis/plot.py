@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Rebuild the report figures 1, 2, 3, 5 and 6 from data/*.csv (figure 4's right panel needs the
+"""Rebuild the report figures 1, 2, 3, 5, 6 and 7 from data/*.csv (figure 4's right panel needs the
 v1 checkpoints and saved camera inputs, which are not part of this repository; its PNG is in figures/).
 
     python analysis/plot.py   -> figures/fig1_steerability.png, fig2_learning_curves.png, fig3_main_result.png,
-                                 fig5_50seeds.png, fig6_stability.png
+                                 fig5_50seeds.png, fig6_stability.png, fig7_noise_size.png
 The context-free run diverged in training (fig6), so it is not shown as a method in figures 2, 3 and 5.
 """
 import csv
@@ -169,6 +169,23 @@ def main():
     ax.legend(loc="upper left", bbox_to_anchor=(0, 0.99), fontsize=10.5)
     fig.tight_layout()
     fig.savefig(OUT / "fig6_stability.png", dpi=200)
+    plt.close(fig)
+    # fig 7
+    W = np.array([float(t["value"]) for t in csv.DictReader(open(ROOT / "data/v3_noise_values.csv"))])
+    fig, ax = plt.subplots(figsize=(10.5, 4.6))
+    ax.hist(W, bins=np.linspace(-1, 1, 41), density=True, color=BLUE, alpha=0.85, rwidth=0.88,
+            label=f"SAC v3 (3 runs), mean |w| = {np.abs(W).mean():.2f}")
+    ax.plot([-1, -1, 1, 1], [0, 0.5, 0.5, 0], color=MUTED, lw=2, ls="--", label="random noise rows U[-1, 1], mean |w| = 0.50")
+    ax.plot([-0.32, -0.32, 0.32, 0.32], [0, 1 / 0.64, 1 / 0.64, 0], color=ORANGE, lw=2, ls=":",
+            label="small random rows U[-0.32, 0.32], mean |w| = 0.16")
+    ax.set_xlim(-1.05, 1.05)
+    ax.set_xlabel("value of one noise dimension")
+    ax.set_ylabel("density")
+    ax.set_title("The noise the policy picks is mostly close to 0", loc="left")
+    ax.legend(loc="upper right", fontsize=10.5)
+    ax.grid(axis="x", visible=False)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig7_noise_size.png", dpi=200)
     plt.close(fig)
     print("figures written to", OUT)
 

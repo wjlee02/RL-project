@@ -8,6 +8,11 @@ Per seed the outcomes of a method are averaged first (several draws / runs / che
 Seed sets: rb26 = 26 standard seeds on which an earlier (non-DSRL) run had a pick failure (the main,
 failure-prone evaluation set, fixed before DSRL existed); x24 = the other 24 of the 50 standard seeds.
 
+Reproducibility: with the same noise the simulator + VLA replay an episode exactly, but only within one launch of
+the VLA inference server; a new launch changes some trajectories (section 1 and 9). The evaluations ran on four
+server launches: (a) clean_rows; (b) default_noise, SAC v2 s1, SAC v3 v3_s2; (c) SAC v2 s0/s2, SAC v3 v3_s0/v3_s1;
+(d) noise_size_control (12-09). Section 9 also compares v3 with default noise within launch (b) alone.
+
     python analysis/reproduce.py            -> stdout and results/reproduced.txt
 """
 import csv
@@ -77,7 +82,13 @@ def main():
     da = {int(r["env_seed"]): r for r in sel(R, seed_set="rb26", experiment="clean_rows", condition="det_a")}
     db = {int(r["env_seed"]): r for r in sel(R, seed_set="rb26", experiment="clean_rows", condition="det_b")}
     same = np.mean([all(da[s][f"{k}_held"] == db[s][f"{k}_held"] for k in KINDS) for s in da if s in db])
-    say(f"determinism: two runs with identical noise agree on {same * 100:.0f}% of seeds ({len(da)} seeds)")
+    say(f"determinism: two runs with identical noise in the same server launch agree on {same * 100:.0f}% of seeds ({len(da)} seeds)")
+    dr = {int(r["env_seed"]): r for r in sel(R, experiment="noise_size_control", condition="det_a_rerun")}
+    for k in KINDS:
+        n = sum(da[s][f"{k}_held"] != dr[s][f"{k}_held"] for s in da if s in dr)
+        say(f"  same noise, new server launch (det_a_rerun): {k} outcome changed on {n}/{len(dr)} seeds "
+            f"({mean_rate(sel(R, seed_set='rb26', experiment='clean_rows', condition='det_a'), k):.2f} -> "
+            f"{mean_rate(list(dr.values()), k):.2f})")
     for k in KINDS:
         by = defaultdict(list)
         for r in rows26():
@@ -163,6 +174,29 @@ def main():
     for run in dict.fromkeys(t["run"] for t in T):
         q = [abs(float(t["q_mean"])) for t in T if t["run"] == run]
         say(f"  {RUN_LABEL.get(run, run):28s} max |Q| {max(q):10.3g}   {'DIVERGED' if max(q) > 100 else 'stable'}")
+
+    say("\n=== 9. Noise-size controls (rb26, run on a new server launch): is the gain just 'small noise'? ===")
+    W = np.array([float(t["value"]) for t in csv.DictReader(open(ROOT / "data/v3_noise_values.csv"))])
+    say(f"  final SAC v3 policies on 24 saved pick inputs ({W.size} values): mean |w| {np.abs(W).mean():.2f}, "
+        f"share with |w| >= 0.5: {(np.abs(W) >= 0.5).mean() * 100:.0f}%  (random rows U[-1,1]: 0.50; small rows U[-0.32,0.32]: 0.16)")
+    ctl = {"zero noise": sel(R, experiment="noise_size_control", method="zero_noise"),
+           "small random rows (6)": sel(R, experiment="noise_size_control", method="small_random_row")}
+    for name, g in ctl.items():
+        say(f"  {name:28s} handle {mean_rate(g, 'handle'):.2f}  object {mean_rate(g, 'object'):.2f}")
+    v3s2, v3s01 = sel(v3, run="v3_s2"), sel(v3, run=["v3_s0", "v3_s1"])
+    pairs = [("zero noise", ctl["zero noise"], "default", groups["default VLA noise (3 draws)"]),
+             ("small random rows", ctl["small random rows (6)"], "default", groups["default VLA noise (3 draws)"]),
+             ("small random rows", ctl["small random rows (6)"], "random rows", groups["random noise rows (6)"]),
+             ("SAC v3 stabilized", v3, "zero noise", ctl["zero noise"]),
+             ("SAC v3 stabilized", v3, "small random rows", ctl["small random rows (6)"]),
+             ("SAC v3 v3_s2 (launch b)", v3s2, "default (launch b)", groups["default VLA noise (3 draws)"]),
+             ("SAC v3 v3_s0+s1 (launch c)", v3s01, "default (launch b)", groups["default VLA noise (3 draws)"])]
+    for k in KINDS:
+        say(f"  [{k}]")
+        for an, a, bn, b in pairs:
+            t = paired(a, b, k)
+            say(f"    {an:26s} {t['a']:.2f} vs {bn:18s} {t['b']:.2f}: {t['diff'] * 100:+5.1f} pt "
+                f"[{t['lo'] * 100:+.1f}, {t['hi'] * 100:+.1f}]  {t['w']}/{t['l']}  p {t['p']:.3f}")
 
     txt = "\n".join(L)
     print(txt)

@@ -66,11 +66,14 @@ th{font-weight:600;white-space:nowrap;width:8em}
 .seg button{box-shadow:none;background:transparent;color:var(--ink2);padding:7px 16px}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 .verdict{font-size:20px;font-weight:600;margin:0 0 18px;text-align:center;text-wrap:balance}
-.bar{display:grid;grid-template-columns:10em 1fr 2.6em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px;line-height:1.4}
+.bar{display:grid;grid-template-columns:10em 1fr 2.6em 8.4em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px;line-height:1.4}
 .bar .track{height:22px}
 .bar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--muted);transition:width .45s ease}
 .bar.v2 .fill{background:var(--orange)}.bar.v3 .fill{background:var(--blue)}.bar.best .fill{background:#cfcec9}
 .bar span:first-child,.bar b{text-align:right}.bar b{font-variant-numeric:tabular-nums}
+.bar .pv{font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar.head{margin:0 0 2px}.bar.head .pv{color:var(--muted)}
+.bar.small .fill,.bar.zero .fill{background:#b9b8b3}
 .bar.v3 span:first-child{font-weight:700}
 #seeds{position:relative;margin-top:10px}
 #seeds svg{display:block;width:100%}
@@ -92,7 +95,7 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
  body{font-size:16px}
  .nums,.two,.pipe{grid-template-columns:1fr}
  .pipe span{transform:rotate(90deg);padding:4px 0}
- .bar{grid-template-columns:7.6em 1fr 2.6em;font-size:14.5px}
+ .bar{grid-template-columns:7.6em 1fr 2.6em;font-size:14.5px}.bar .pv{display:none}
  #field{height:92px}section{padding-top:52px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -160,8 +163,9 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
   <h2 id="h-res">결과: 물체 잡기는 좋아졌고, 손잡이 잡기는 그대로다</h2>
   <div class="seg" role="group" aria-label="잡기 종류"><button data-k="object" aria-pressed="true">물체 잡기</button><button data-k="handle" aria-pressed="false">손잡이 잡기</button></div>
   <p class="verdict" id="rv"></p>
+  <div class="bar head" aria-hidden="true"><span></span><span></span><span></span><small class="pv">기본 대비 · p</small></div>
   <div id="bars"></div>
-  <p class="note" style="margin-top:14px">이전 실험에서 잡기 실패가 있었던 26개 seed의 첫 시도 성공률이다. SAC는 RL seed 3개의 1k~6k 체크포인트를 모두 합친 값이다. 마지막 체크포인트만 보면 물체 잡기는 +5.1%p이고 유의하지 않다.</p>
+  <p class="note" style="margin-top:14px">이전 실험에서 잡기 실패가 있었던 26개 seed의 첫 시도 성공률이다. SAC는 RL seed 3개의 1k~6k 체크포인트를 모두 합친 값이다. 마지막 체크포인트만 보면 물체 잡기는 +5.1%p이고 유의하지 않다. p는 모든 방법에 같은 검정(seed별 짝 비교, 부호 검정)을 적용한 값이다. 작은 무작위 noise와 noise 0은 아래 추가 실험이다.</p>
 
   <h3>상황(seed)마다 얼마나 달라졌나</h3>
   <p class="intro">한 줄이 seed 하나다. 점은 그 seed에서 첫 시도에 잡은 비율이고, 회색은 기본 noise(3번 시도), 파랑은 SAC v3(체크포인트 19개)이다.</p>
@@ -170,6 +174,11 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 
   <figure><img src="figures/fig2_learning_curves.png" alt="학습량에 따른 잡기 성공률 그래프" loading="lazy"><figcaption>학습곡선. 물체 잡기에서 SAC v3(파랑)의 평균은 모든 체크포인트에서 기본선(0.72)보다 높다. 띠는 RL seed 3개의 95% 신뢰구간이다.</figcaption></figure>
   <figure><img src="figures/fig5_50seeds.png" alt="26개 seed와 나머지 24개 seed의 성공률 비교" loading="lazy"><figcaption>표준 50개 seed 전체에서는 물체 잡기가 0.84에서 0.89로 올랐다(+4.8%p, 95% CI [+1.1, +9.2], 부호 검정 p = 0.18). 원래 0.97이던 24개 seed는 0.96으로 유지했다.</figcaption></figure>
+
+  <h3>RL이 고른 noise는 작다. 크기 때문일까?</h3>
+  <p>학습된 정책이 고르는 noise는 대부분 0 근처에 몰려 있다(평균 크기 0.20, 무작위 noise는 0.50). VLA는 N(0, 1) noise에서 동작을 만들도록 학습되었으니, 0 근처는 VLA에게 가장 익숙한 "평균적인" 동작에 가깝고 경계(±1)에 가까운 값은 낯선 동작이나 멈춤으로 이어지기 쉽다(v1의 붕괴가 그 예다). 다만 정책은 모든 값을 작게 만들지 않고, 약 10%의 값은 0.5 이상으로 크게 민다.</p>
+  <figure><img src="figures/fig7_noise_size.png" alt="SAC v3가 고른 noise 값의 분포와 무작위 noise 범위 비교" loading="lazy"><figcaption>최종 v3 정책 3개가 저장된 잡기 입력 24개에서 고른 noise 값(2,304개)의 분포. 회색 점선은 무작위 noise, 주황 점선은 크기만 줄인 작은 무작위 noise의 범위다.</figcaption></figure>
+  <p style="margin-top:22px">그렇다면 그냥 작은 noise면 충분할까? <b>크기만 RL과 비슷하게 맞춘 무작위 noise 6종(평균 크기 0.16)</b>과 <b>noise 0</b>을 같은 26개 seed에서 돌려봤다. 물체 잡기는 각각 0.74, 0.73으로 기본(0.72)과 같았다. 크기를 줄이는 것만으로는 효과가 없었고, SAC v3는 작은 무작위 noise보다도 높았다(+7.8%p, 95% CI [+2.5, +14.3], 8개 개선 / 2개 악화, p = 0.11). 개선은 noise의 크기보다 <b>어떤 값을 고르는지</b>에서 나온 것으로 보인다. 손잡이 잡기에서는 noise 0이 0.62로 가장 높았지만 기본과 유의한 차이는 없었다(5개 개선 / 4개 악화, p = 1.0).</p>
 </section>
 
 <section aria-labelledby="h-fail">
@@ -185,7 +194,8 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 <section aria-labelledby="h-limit">
   <h2 id="h-limit">아직 모르는 것</h2>
   <ul>
-    <li><b>개선이 "상황별 선택" 덕분인지 확인하지 못했다.</b> 관측을 지운 비교 실험이 발산해서 판단할 수 없고, noise를 0으로 고정한 비교는 하지 않았다.</li>
+    <li><b>개선이 "상황별 선택" 덕분인지 확인하지 못했다.</b> 크기만 맞춘 noise로는 개선이 안 나왔지만, 관측을 지운 비교 실험이 발산해서 관측(상황 정보)의 효과는 판단할 수 없다.</li>
+    <li><b>재현은 같은 VLA 서버 안에서만 완전하다.</b> 서버를 새로 띄우면 같은 noise에서도 결과가 조금 달라진다(물체 잡기 26개 seed 중 6개가 바뀜). 그래서 방법마다 여러 번 평가해 평균했다. 기본 noise와 같은 서버에서 돌린 v3 run만 비교해도 +12.2%p(p = 0.039)다.</li>
     <li>작업 1개에서 첫 시도 잡기만 측정했다. 작업 전체 성공률은 측정하지 않았다.</li>
     <li>이 방법은 VLA가 원래 못 하는 동작(놓친 뒤 다시 잡기 등)을 새로 만들지 못한다.</li>
   </ul>
@@ -228,13 +238,14 @@ function field(){
 }
 
 /* results */
-var BAR={object:[.72,.74,.74,.82,.92],handle:[.55,.46,.52,.54,.69]};
-var LAB=['기본 VLA noise','무작위 noise','SAC v2 (논문 설정)','SAC v3 (안정화)','상한: 6개 중 최선'],CLS=['','','v2','v3','best'];
+var BAR={object:[.72,.74,.74,.73,.74,.82,.92],handle:[.55,.46,.51,.62,.52,.54,.69]};
+var PV={object:['기준','+2.6%p · p 0.75','+2.6%p · p 1.0','+1.3%p · p 1.0','+2.5%p · p 0.31','+10.4%p · p 0.021','참고용'],handle:['기준','−9.0%p · p 0.031','−4.5%p · p 0.42','+6.4%p · p 1.0','−3.5%p · p 0.42','−1.1%p · p 0.79','참고용']};
+var LAB=['기본 VLA noise','무작위 noise','작은 무작위 noise','noise 0','SAC v2 (논문 설정)','SAC v3 (안정화)','상한: 6개 중 최선'],CLS=['','','small','zero','v2','v3','best'];
 var VER={object:'기본 대비 +10.4%p (p = 0.021). 26개 seed 중 9개 개선, 1개 악화',handle:'기본 대비 −1.1%p로 유의한 차이가 없다 (p = 0.79). 6개 개선, 8개 악화'};
 var SEED={"object":[[100092,0.0,0.211],[100233,0.0,0.211],[100082,0.0,0.316],[100224,0.0,0.526],[100269,0.333,0.421],[100203,0.333,0.526],[100136,0.333,0.789],[100286,0.333,0.947],[100123,0.667,0.579],[100190,0.667,0.842],[100021,1.0,1.0],[100076,1.0,1.0],[100154,1.0,1.0],[100182,1.0,1.0],[100202,1.0,1.0],[100256,1.0,1.0],[100280,1.0,1.0],[100287,1.0,1.0],[100066,1.0,1.0],[100105,1.0,1.0],[100127,1.0,1.0],[100146,1.0,1.0],[100174,1.0,1.0],[100268,1.0,1.0],[100277,1.0,1.0],[100288,1.0,1.0]],"handle":[[100021,0.0,0.0],[100280,0.0,0.0],[100277,0.0,0.0],[100174,0.0,0.158],[100182,0.0,0.737],[100146,0.0,0.789],[100127,0.0,1.0],[100256,0.333,0.0],[100105,0.333,0.0],[100269,0.333,0.211],[100233,0.333,0.316],[100082,0.333,0.368],[100288,0.333,0.684],[100123,0.667,0.053],[100268,0.667,0.579],[100287,1.0,0.0],[100066,1.0,0.158],[100076,1.0,1.0],[100092,1.0,1.0],[100136,1.0,1.0],[100154,1.0,1.0],[100202,1.0,1.0],[100224,1.0,1.0],[100190,1.0,1.0],[100203,1.0,1.0],[100286,1.0,1.0]]};
 var kind='object',rows=LAB.map(function(l,j){
   var d=document.createElement('div');d.className='bar '+CLS[j];
-  d.innerHTML='<span>'+l+'</span><div class="track"><div class="fill"></div></div><b></b>';$('bars').appendChild(d);return d});
+  d.innerHTML='<span>'+l+'</span><div class="track"><div class="fill"></div></div><b></b><small class="pv"></small>';$('bars').appendChild(d);return d});
 function seeds(){
   var box=$('seeds'),W=box.clientWidth,L=64,R=18,T=26,rh=19,S=SEED[kind],B=T+S.length*rh,H=B+34;
   function X(v){return L+v*(W-L-R)}
@@ -254,7 +265,7 @@ function seeds(){
 }
 function show(k){
   kind=k;$('rv').textContent=VER[k];
-  rows.forEach(function(d,j){d.querySelector('.fill').style.width=BAR[k][j]*100+'%';d.querySelector('b').textContent=BAR[k][j].toFixed(2)});
+  rows.forEach(function(d,j){d.querySelector('.fill').style.width=BAR[k][j]*100+'%';d.querySelector('b').textContent=BAR[k][j].toFixed(2);d.querySelector('.pv').textContent=PV[k][j]});
   document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===k?'true':'false')});
   seeds();
 }
