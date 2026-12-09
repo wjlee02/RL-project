@@ -1,8 +1,20 @@
-# 고정된 VLA의 초기 noise를 강화학습으로 조종하기 (Latent-Noise RL for a Frozen VLA)
+<div align="center">
+
+# 고정된 VLA의 초기 noise를 강화학습으로 조종하기
+
+**Latent-Noise RL for a Frozen VLA**
+
+이우진 · 강균묵 (서강대학교, 강화학습개론 기말 프로젝트)
+
+[![프로젝트 페이지](https://img.shields.io/badge/프로젝트_페이지-2a78d6?style=for-the-badge)](https://wjlee02.github.io/RL-project/)
+[![보고서 PDF](https://img.shields.io/badge/보고서-PDF-15171c?style=for-the-badge)](report/report.pdf)
+[![보고서 PPTX](https://img.shields.io/badge/보고서-PPTX-15171c?style=for-the-badge)](report/report.pptx)
+[![학습된 모델](https://img.shields.io/badge/학습된_모델-15171c?style=for-the-badge)](https://github.com/wjlee02/RL-project/releases)
+[![DSRL 논문](https://img.shields.io/badge/arXiv-2506.15799-8a8985?style=for-the-badge)](https://arxiv.org/abs/2506.15799)
+
+</div>
 
 > 모방학습으로 만든 VLA는 비슷한 잡기 실수를 자주 반복한다. VLA를 재학습하지 않고, VLA가 무작위로 뽑던 **초기 noise를 강화학습(SAC) 정책이 상황에 맞게 골라** 로봇의 잡기(grasp) 성공률을 높인다.
-
-강화학습 수업 기말 프로젝트 (2인). **보고서(PPT): [PDF](report/report.pdf) · [PPTX](report/report.pptx)**
 
 ## 과제 항목별 위치
 

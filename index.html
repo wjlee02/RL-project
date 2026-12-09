@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고정된 VLA의 초기 noise를 강화학습으로 조종하기</title>
+<meta name="description" content="VLA를 재학습하지 않고, 작은 강화학습 정책이 초기 noise를 골라 로봇의 잡기 성공률을 높인다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='7' height='7' fill='%23c9c8c3'/%3E%3Crect x='9' width='7' height='7' fill='%238a8985'/%3E%3Crect y='9' width='7' height='7' fill='%238a8985'/%3E%3Crect x='9' y='9' width='7' height='7' fill='%232a78d6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fcfcfb;--ink:#15171c;--ink2:#50535a;--muted:#8a8985;--line:#e4e3de;--wash:#f2f2ee;--blue:#2a78d6;--blue-ink:#1f4e8c;--blue-wash:#eaf2fc;--orange:#eb6834;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.75 "IBM Plex Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--blue-ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+#field{display:block;width:100%;height:132px}
+header{padding:36px 0 8px;text-align:center}
+.course{margin:0 0 14px;color:var(--ink2);font-size:15px}
+h1{margin:0 auto;max-width:17em;font-size:clamp(28px,5vw,46px);line-height:1.28;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.en{margin:12px 0 0;color:var(--ink2);font-size:clamp(16px,2.2vw,20px)}
+.authors{margin:22px 0 0;font-size:19px;font-weight:600}
+.affil{margin:0;color:var(--ink2);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px 0 0;padding:0}
+.btn{display:inline-block;padding:9px 18px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-size:15px;font-weight:500;line-height:1.5}
+.btn:hover{background:var(--blue-ink)}
+.btn.alt{background:var(--wash);color:var(--ink)}
+.btn.alt:hover{background:var(--line)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.lead{max-width:38em;margin:36px auto 0;font-size:18px;text-align:left}
+section{padding:64px 0 0}
+h2{margin:0 0 14px;font-size:clamp(23px,3vw,30px);line-height:1.35;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h3{margin:30px 0 6px;font-size:19px;line-height:1.45}
+p{margin:0 0 14px;max-width:42em}
+.note{color:var(--ink2);font-size:15px;line-height:1.65}
+/* try it */
+.demo{margin-top:20px;padding:24px;background:var(--wash);border-radius:14px}
+.stage{display:grid;grid-template-columns:220px 150px 1fr;gap:20px;align-items:center}
+.cap{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink2)}
+.cells{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.cells i{aspect-ratio:1;border-radius:3px;background:#dcdbd6}
+.steps{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.steps i{height:34px;border-radius:3px;background:#dcdbd6}
+.steps i.on{background:var(--ink)}
+#scene{display:block;width:100%;height:auto;background:#fff;border-radius:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
+button.rl{background:var(--blue);color:#fff;box-shadow:none}
+button:hover{filter:brightness(.95)}
+button:disabled{opacity:.55;cursor:default}
+.tally{margin:12px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
+/* headline numbers */
+.nums{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:28px;margin:8px 0 0}
+.nums div{border-top:2px solid var(--ink);padding-top:12px}
+.big{display:block;font-size:clamp(34px,5.4vw,54px);line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.nums div:first-child .big{color:var(--blue)}
+.nums small{display:block;margin-top:8px;font-size:15px;line-height:1.55;color:var(--ink2)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:1fr 28px 1.15fr 28px 1fr;align-items:center;margin:22px 0}
+.pipe>div{background:var(--wash);border-radius:10px;padding:16px 18px;height:100%}
+.pipe>div.pick{background:var(--blue-wash);color:var(--blue-ink)}
+.pipe b{display:block;font-size:17px}
+.pipe small{font-size:14.5px;line-height:1.5;display:block;opacity:.85}
+.pipe span{text-align:center;color:var(--muted);font-size:20px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;white-space:nowrap;width:8em}
+/* results */
+.seg{display:inline-flex;padding:4px;border-radius:10px;background:var(--wash);gap:4px;margin:4px 0 18px}
+.seg button{box-shadow:none;background:transparent;color:var(--ink2);padding:7px 16px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.verdict{font-size:20px;font-weight:600;margin:0 0 16px}
+.bar{display:grid;grid-template-columns:11.5em 1fr 3.2em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px;line-height:1.4}
+.bar .track{height:22px}
+.bar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--muted);transition:width .45s ease}
+.bar.v2 .fill{background:var(--orange)}.bar.v3 .fill{background:var(--blue)}.bar.cap .fill{background:#cfcec9}
+.bar b{font-variant-numeric:tabular-nums}
+.bar.v3 span:first-child{font-weight:700}
+#seeds{position:relative;margin-top:10px}
+#seeds svg{display:block;width:100%}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14.5px;color:var(--ink2);margin:4px 0 0}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.5;padding:7px 11px;border-radius:7px;opacity:0;white-space:nowrap}
+figure{margin:22px 0 0}
+figure img{width:100%;height:auto;display:block}
+figcaption{margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+ul{margin:0 0 14px;padding-left:1.15em;max-width:42em}
+li{margin:5px 0}
+pre{margin:14px 0;padding:18px 20px;background:var(--ink);color:#f1f1ee;border-radius:10px;overflow-x:auto;font:400 14px/1.75 ui-monospace,"SFMono-Regular",Consolas,monospace}
+footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+@media(max-width:760px){
+ body{font-size:16px}
+ .stage,.nums,.two,.pipe{grid-template-columns:1fr}
+ .pipe span{transform:rotate(90deg);padding:4px 0}
+ .cells{max-width:260px}.demo{padding:18px}
+ .bar{grid-template-columns:7.6em 1fr 2.8em;font-size:14.5px}
+ #field{height:92px}section{padding-top:52px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<header class="wrap">
+  <p class="course">강화학습개론 기말 프로젝트</p>
+  <h1>고정된 VLA의 초기 noise를 강화학습으로 조종해 잡기 실패 줄이기</h1>
+  <p class="en">Latent-Noise RL for a Frozen VLA</p>
+  <p class="authors">이우진 · 강균묵</p>
+  <p class="affil">서강대학교</p>
+  <nav class="links" aria-label="자료 링크">
+    <a class="btn" href="report/report.pdf">보고서</a>
+    <a class="btn" href="https://github.com/wjlee02/RL-project">코드</a>
+    <a class="btn" href="https://github.com/wjlee02/RL-project/releases">학습된 모델</a>
+    <a class="btn alt" href="https://arxiv.org/abs/2506.15799">기반 논문 DSRL</a>
+  </nav>
+  <p class="lead">모방학습으로 만든 로봇 모델(VLA)은 물체를 잡을 때 비슷한 실수를 자주 반복한다. 우리는 이 모델을 <b>다시 학습하지 않는다.</b> 대신 모델이 매번 무작위로 뽑던 <b>초기 noise를 작은 강화학습 정책이 고르게</b> 해서 첫 시도 잡기 성공률을 높였다.</p>
+</header>
+
+<main class="wrap">
+<section aria-labelledby="h-try">
+  <h2 id="h-try">noise가 바뀌면 결과도 바뀐다</h2>
+  <p>VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 상황에서도 어떤 noise로 시작하느냐에 따라 잡기도 하고 놓치기도 한다. 직접 눌러보자.</p>
+  <div class="demo">
+    <div class="stage">
+      <div><p class="cap">초기 noise (32개)</p><div class="cells" id="cells"></div></div>
+      <div><p class="cap">VLA (고정)</p><div class="steps" id="steps"></div></div>
+      <svg id="scene" viewBox="0 0 400 210" role="img" aria-label="집게가 물체로 움직이는 개념 그림">
+        <line x1="0" y1="180" x2="400" y2="180" stroke="#e4e3de" stroke-width="2"/>
+        <rect x="292" y="146" width="34" height="34" rx="5" fill="#eb6834" id="obj"/>
+        <path id="path" d="" fill="none" stroke="#8a8985" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
+        <g id="grip" transform="translate(50,50)"><path d="M0-22V-6M-19 18V-2a4 4 0 0 1 4-4H15a4 4 0 0 1 4 4V18" fill="none" stroke="#15171c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <text id="verdict" x="16" y="30" font-size="19" font-weight="700" fill="#15171c"></text>
+      </svg>
+    </div>
+    <div class="ctrl"><button id="b0">기본: 무작위로 뽑기</button><button id="b1" class="rl">RL 정책이 고르기</button></div>
+    <p class="tally" id="tally" aria-live="polite">아직 시도하지 않았다.</p>
+    <p class="note" style="margin:6px 0 0">실제 로봇 영상이 아니라, 측정한 물체 잡기 성공률(기본 72%, RL 82%)로 만든 개념 그림이다.</p>
+  </div>
+</section>
+
+<section aria-label="핵심 결과">
+  <div class="nums">
+    <div><span class="big">0.72 → 0.82</span><small>물체 잡기 첫 시도 성공률. +10.4%p, 95% CI [+4.0, +18.0], p = 0.021</small></div>
+    <div><span class="big">153만</span><small>학습한 RL 정책의 파라미터 수. VLA(약 30억)는 고정</small></div>
+    <div><span class="big">2시간</span><small>GPU 1장에서 정책 하나를 학습하는 데 걸린 시간</small></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-method">
+  <h2 id="h-method">방법: noise를 고르는 일을 강화학습 문제로</h2>
+  <p>DSRL(Wagenmaker et al., CoRL 2025)을 따라 VLA의 가중치는 그대로 두고 초기 noise 공간에서 강화학습을 한다. 알고리즘은 SAC이고 직접 구현했다.</p>
+  <div class="pipe">
+    <div class="pick"><b>RL 정책 (SAC)</b><small>카메라 이미지와 팔 상태를 보고 noise 32개를 고른다</small></div><span aria-hidden="true">→</span>
+    <div><b>VLA (고정)</b><small>그 noise에서 출발해 10단계 계산으로 동작을 만든다</small></div><span aria-hidden="true">→</span>
+    <div><b>시뮬레이터</b><small>잡으면 1, 놓치거나 멈추면 0을 돌려준다</small></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>에피소드</th><td>팔 하나의 잡기 1회 (VLA 호출 3~4번)</td></tr>
+    <tr><th>State</th><td>head·wrist 카메라 이미지(64×64), 팔 관절과 그리퍼(7차원), 어느 팔인지, 잡기 안에서 몇 번째 호출인지</td></tr>
+    <tr><th>Action</th><td>초기 noise 32차원, 각 값 −1~1</td></tr>
+    <tr><th>Reward</th><td>잡음 1, 놓침·동작 멈춤 0. 시뮬레이터 판정은 reward에만 쓰고 정책 입력에는 넣지 않는다</td></tr>
+    <tr><th>환경</th><td>양팔 로봇 시뮬레이터 RoboTwin의 <code>put_object_cabinet</code>. 한 팔은 서랍 손잡이를, 다른 팔은 물체를 잡는다</td></tr>
+  </table></div>
+</section>
+
+<section aria-labelledby="h-res">
+  <h2 id="h-res">결과: 물체 잡기는 좋아졌고, 손잡이 잡기는 그대로다</h2>
+  <div class="seg" role="group" aria-label="잡기 종류"><button data-k="object" aria-pressed="true">물체 잡기</button><button data-k="handle" aria-pressed="false">손잡이 잡기</button></div>
+  <p class="verdict" id="rv"></p>
+  <div id="bars"></div>
+  <p class="note" style="margin-top:14px">이전 실험에서 잡기 실패가 있었던 26개 seed의 첫 시도 성공률이다. SAC는 RL seed 3개의 1k~6k 체크포인트를 모두 합친 값이다. 마지막 체크포인트만 보면 물체 잡기는 +5.1%p이고 유의하지 않다.</p>
+
+  <h3>상황(seed)마다 얼마나 달라졌나</h3>
+  <div class="key"><span><i style="background:#8a8985"></i>기본 noise</span><span><i style="background:#2a78d6"></i>SAC v3</span></div>
+  <div id="seeds"><div id="tip"></div></div>
+
+  <figure><img src="figures/fig2_learning_curves.png" alt="학습량에 따른 잡기 성공률 그래프" loading="lazy"><figcaption>학습곡선. 물체 잡기에서 SAC v3(파랑)의 평균은 모든 체크포인트에서 기본선(0.72)보다 높다. 띠는 RL seed 3개의 95% 신뢰구간이다.</figcaption></figure>
+  <figure><img src="figures/fig5_50seeds.png" alt="26개 seed와 나머지 24개 seed의 성공률 비교" loading="lazy"><figcaption>표준 50개 seed 전체에서는 물체 잡기가 0.84에서 0.89로 올랐다(+4.8%p, 95% CI [+1.1, +9.2], 부호 검정 p = 0.18). 원래 0.97이던 24개 seed는 0.96으로 유지했다.</figcaption></figure>
+</section>
+
+<section aria-labelledby="h-fail">
+  <h2 id="h-fail">두 번의 실패에서 배운 것</h2>
+  <div class="two">
+    <div><h3 style="margin-top:8px">멈춤을 벌하지 않자 학습이 무너졌다</h3><p>처음에는 판정 없이 멈춘 잡기를 학습에서 뺐다. 그러자 정책은 noise를 극단값으로 몰아 로봇을 멈추게 했고, 물체 잡기가 0.88에서 0.04로 떨어졌다. 멈춘 잡기도 실패로 처리해서 해결했다.</p></div>
+    <div><h3 style="margin-top:8px">논문 설정 그대로는 불안정했다</h3><p>SAC v2는 RL seed 3개 중 1개에서 Q값이 1,000만 이상으로 발산했다. 안정된 log 확률 계산, gradient clipping, 엔트로피 하한을 더한 v3는 3개 모두 안정적이었다.</p></div>
+  </div>
+  <figure><img src="figures/fig4_stall_bug.png" alt="v1 학습의 성공률 붕괴와 noise 포화 그래프" loading="lazy"><figcaption>멈춤을 벌하지 않은 v1. 성공률이 무너지면서(왼쪽) noise가 경계값으로 몰린다(오른쪽).</figcaption></figure>
+  <figure><img src="figures/fig6_stability.png" alt="학습 중 Q값 그래프" loading="lazy"><figcaption>학습 중 Q값(로그 축). v3 3개는 안정적이고, v2 1개와 관측을 지운 run은 발산한다.</figcaption></figure>
+</section>
+
+<section aria-labelledby="h-limit">
+  <h2 id="h-limit">아직 모르는 것</h2>
+  <ul>
+    <li><b>개선이 "상황별 선택" 덕분인지 확인하지 못했다.</b> 관측을 지운 비교 실험이 발산해서 판단할 수 없고, noise를 0으로 고정한 비교는 하지 않았다.</li>
+    <li>작업 1개에서 첫 시도 잡기만 측정했다. 작업 전체 성공률은 측정하지 않았다.</li>
+    <li>이 방법은 VLA가 원래 못 하는 동작(놓친 뒤 다시 잡기 등)을 새로 만들지 못한다.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="h-run">
+  <h2 id="h-run">직접 실행해보기</h2>
+  <p>로봇 없이도 보고서의 수치를 다시 계산하고, 모의 시뮬레이터로 학습부터 평가까지 돌려볼 수 있다.</p>
+<pre>git clone https://github.com/wjlee02/RL-project.git
+cd RL-project
+pip install -r requirements.txt
+python analysis/reproduce.py                                       # 보고서 수치 재계산
+python experiments/train.py --name demo --transitions 600 --sims 4 # 전체 흐름 실행</pre>
+</section>
+
+<footer>
+  <p>기반 논문: A. Wagenmaker et al., <i>Steering Your Diffusion Policy with Latent Space Reinforcement Learning</i>, CoRL 2025. <a href="https://arxiv.org/abs/2506.15799">arXiv:2506.15799</a></p>
+  <p>시뮬레이터: RoboTwin. VLA: 연구실에서 자체 학습한 π0.5 계열 모델.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* top band: random noise on the left settles into a chosen pattern on the right */
+function field(){
+  var c=$('field'),r=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight,g=c.getContext('2d');
+  c.width=W*r;c.height=H*r;g.scale(r,r);g.clearRect(0,0,W,H);
+  var s=W<760?9:12,seed=7;
+  function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+  for(var y=0;y<H;y+=s)for(var x=0;x<W;x+=s){
+    var t=x/W,k=Math.max(0,Math.min(1,(t-.3)/.5)),wave=.5+.5*Math.sin(x/58+Math.sin(y/30)*1.6),n=rnd();
+    var v=n*(1-k)+wave*k,fade=1-y/H;
+    var R=Math.round(138*(1-k)+42*k),G=Math.round(137*(1-k)+120*k),B=Math.round(133*(1-k)+214*k);
+    g.fillStyle='rgba('+R+','+G+','+B+','+(v*v*.85*fade+.02).toFixed(3)+')';
+    g.fillRect(x,y,s-2,s-2);
+  }
+}
+
+/* concept demo */
+var cells=[],steps=[],i,e;
+for(i=0;i<32;i++){e=document.createElement('i');$('cells').appendChild(e);cells.push(e)}
+for(i=0;i<10;i++){e=document.createElement('i');$('steps').appendChild(e);steps.push(e)}
+function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
+function mix(v){var a=Math.min(1,Math.abs(v)/1.6),c=v<0?[235,104,52]:[42,120,214],z=[228,227,222];
+  return 'rgb('+z.map(function(q,j){return Math.round(q+(c[j]-q)*a)}).join(',')+')'}
+var count=[[0,0],[0,0]],busy=false;
+function pt(t,x1,y1){var a=1-t,cx=150,cy=20;return[a*a*50+2*a*t*cx+t*t*x1,a*a*50+2*a*t*cy+t*t*y1]}
+function play(rl){
+  if(busy)return;busy=true;$('b0').disabled=$('b1').disabled=true;
+  cells.forEach(function(c){c.style.background=mix(gauss()*(rl?.21:1))});
+  var ok=Math.random()<(rl?.82:.72),off=ok?0:(Math.random()<.5?-1:1)*(40+Math.random()*14);
+  var x1=309+off,y1=150;
+  $('path').setAttribute('d','M50 50Q150 20 '+x1+' '+y1);$('path').setAttribute('stroke',rl?'#2a78d6':'#8a8985');
+  $('verdict').textContent='';$('obj').setAttribute('transform','');
+  var t0=null,D=calm?1:1100;
+  function frame(now){
+    if(t0===null)t0=now;
+    var t=Math.min(1,(now-t0)/D),a=Math.min(1,t/.4),b=Math.max(0,Math.min(1,(t-.4)/.45)),u=Math.max(0,(t-.85)/.15);
+    steps.forEach(function(s,j){s.className=j<a*10?'on':''});
+    var p=pt(b,x1,y1),lift=u*34;
+    $('grip').setAttribute('transform','translate('+p[0]+','+(p[1]-lift)+')');
+    if(ok)$('obj').setAttribute('transform','translate(0,'+(-lift)+')');
+    if(t<1){requestAnimationFrame(frame);return}
+    var k=rl?1:0;count[k][0]++;if(ok)count[k][1]++;
+    $('verdict').textContent=ok?'잡음':'놓침';$('verdict').setAttribute('fill',ok?'#1f4e8c':'#b5431a');
+    $('tally').textContent='기본 noise: '+count[0][0]+'번 중 '+count[0][1]+'번 잡음 / RL이 고른 noise: '+count[1][0]+'번 중 '+count[1][1]+'번 잡음';
+    busy=false;$('b0').disabled=$('b1').disabled=false;
+  }
+  requestAnimationFrame(frame);
+}
+$('b0').onclick=function(){play(false)};$('b1').onclick=function(){play(true)};
+
+/* results */
+var BAR={object:[.72,.74,.74,.82,.92],handle:[.55,.46,.52,.54,.69]};
+var LAB=['기본 VLA noise','무작위 noise','SAC v2 (논문 설정)','SAC v3 (안정화)','상한: 6개 중 최선'],CLS=['','','v2','v3','cap'];
+var VER={object:'기본 대비 +10.4%p (p = 0.021). 26개 seed 중 9개 개선, 1개 악화',handle:'기본 대비 −1.1%p로 유의한 차이가 없다 (p = 0.79). 6개 개선, 8개 악화'};
+var SEED={"object":[[100092,0.0,0.211],[100233,0.0,0.211],[100082,0.0,0.316],[100224,0.0,0.526],[100269,0.333,0.421],[100203,0.333,0.526],[100136,0.333,0.789],[100286,0.333,0.947],[100123,0.667,0.579],[100190,0.667,0.842],[100021,1.0,1.0],[100076,1.0,1.0],[100154,1.0,1.0],[100182,1.0,1.0],[100202,1.0,1.0],[100256,1.0,1.0],[100280,1.0,1.0],[100287,1.0,1.0],[100066,1.0,1.0],[100105,1.0,1.0],[100127,1.0,1.0],[100146,1.0,1.0],[100174,1.0,1.0],[100268,1.0,1.0],[100277,1.0,1.0],[100288,1.0,1.0]],"handle":[[100021,0.0,0.0],[100280,0.0,0.0],[100277,0.0,0.0],[100174,0.0,0.158],[100182,0.0,0.737],[100146,0.0,0.789],[100127,0.0,1.0],[100256,0.333,0.0],[100105,0.333,0.0],[100269,0.333,0.211],[100233,0.333,0.316],[100082,0.333,0.368],[100288,0.333,0.684],[100123,0.667,0.053],[100268,0.667,0.579],[100287,1.0,0.0],[100066,1.0,0.158],[100076,1.0,1.0],[100092,1.0,1.0],[100136,1.0,1.0],[100154,1.0,1.0],[100202,1.0,1.0],[100224,1.0,1.0],[100190,1.0,1.0],[100203,1.0,1.0],[100286,1.0,1.0]]};
+var kind='object',rows=LAB.map(function(l,j){
+  var d=document.createElement('div');d.className='bar '+CLS[j];
+  d.innerHTML='<span>'+l+'</span><div class="track"><div class="fill"></div></div><b></b>';$('bars').appendChild(d);return d});
+function seeds(){
+  var box=$('seeds'),W=box.clientWidth,L=64,R=18,T=26,rh=19,S=SEED[kind],H=T+S.length*rh+8;
+  function X(v){return L+v*(W-L-R)}
+  var h='<svg height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="seed별 기본 noise와 SAC v3의 성공률">';
+  [0,.25,.5,.75,1].forEach(function(v){h+='<line x1="'+X(v)+'" x2="'+X(v)+'" y1="'+(T-6)+'" y2="'+(H-6)+'" stroke="#e4e3de"/><text x="'+X(v)+'" y="13" font-size="12.5" fill="#50535a" text-anchor="middle">'+v+'</text>'});
+  S.forEach(function(s,j){var y=T+j*rh+6,a=X(s[1]),b=X(s[2]),col=s[2]>s[1]+.001?'#2a78d6':s[2]<s[1]-.001?'#eb6834':'#cfcec9';
+    h+='<g data-j="'+j+'"><rect x="0" y="'+(y-rh/2)+'" width="'+W+'" height="'+rh+'" fill="transparent"/><text x="0" y="'+(y+4)+'" font-size="12" fill="#50535a">'+s[0]+'</text><line x1="'+a+'" x2="'+b+'" y1="'+y+'" y2="'+y+'" stroke="'+col+'" stroke-width="2.5" opacity=".75"/><circle cx="'+a+'" cy="'+y+'" r="5.5" fill="#8a8985" stroke="#fcfcfb" stroke-width="1.5"/><circle cx="'+b+'" cy="'+y+'" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="1.5"/></g>'});
+  var old=box.querySelector('svg');if(old)old.remove();
+  box.insertAdjacentHTML('afterbegin',h+'</svg>');
+  var tip=$('tip');tip.style.opacity=0;
+  box.querySelectorAll('g').forEach(function(g){
+    var s=S[+g.getAttribute('data-j')],y=T+(+g.getAttribute('data-j'))*rh+6;
+    g.onmouseenter=g.onclick=function(){tip.textContent='seed '+s[0]+': 기본 '+s[1].toFixed(2)+' → SAC v3 '+s[2].toFixed(2);tip.style.opacity=1;
+      tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,W/2-tip.offsetWidth/2))+'px';tip.style.top=(y+12)+'px'};
+    g.onmouseleave=function(){tip.style.opacity=0}});
+}
+function show(k){
+  kind=k;$('rv').textContent=VER[k];
+  rows.forEach(function(d,j){d.querySelector('.fill').style.width=BAR[k][j]*100+'%';d.querySelector('b').textContent=BAR[k][j].toFixed(2)});
+  document.querySelectorAll('.seg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-k')===k?'true':'false')});
+  seeds();
+}
+document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-k'))}});
+field();show('object');
+var last=window.innerWidth;
+window.addEventListener('resize',function(){if(window.innerWidth===last)return;last=window.innerWidth;field();seeds()});
+})();
+</script>
+</body>
+</html>
