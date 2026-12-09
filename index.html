@@ -41,24 +41,9 @@ p{margin:0 0 14px}
 .who{display:grid;grid-template-columns:1fr 1fr;margin:0 0 8px;text-align:center;font-size:15.5px;font-weight:600}
 .who span:last-child{color:var(--blue)}
 .clip video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
-/* try it */
-.demo{margin-top:20px;padding:24px;background:var(--wash);border-radius:14px}
-.stage{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:14px;align-items:stretch}
-.stage>div{display:flex;flex-direction:column;background:#fff;border-radius:10px;padding:14px 16px}
-.stage>div>:last-child{margin:auto 0}
-.cap{margin:0 0 10px;text-align:center;font-size:14px;font-weight:600;color:var(--ink2)}
-.cells{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
-.cells i{aspect-ratio:1;border-radius:3px;background:#dcdbd6}
-.steps{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-.steps i{height:56px;border-radius:3px;background:#dcdbd6}
-.steps i.on{background:var(--ink)}
-#scene{display:block;width:100%;height:auto}
-.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 0}
+/* buttons */
 button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
-button.rl{background:var(--blue);color:#fff;box-shadow:none}
 button:hover{filter:brightness(.95)}
-button:disabled{opacity:.55;cursor:default}
-.tally{margin:12px 0 0;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 /* headline numbers */
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:8px 0 0;text-align:center}
 .nums div{border-top:2px solid var(--ink);padding-top:18px}
@@ -104,9 +89,8 @@ pre{margin:14px 0;padding:18px 20px;background:var(--ink);color:#f1f1ee;border-r
 footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);text-align:center;text-wrap:balance}
 @media(max-width:760px){
  body{font-size:16px}
- .stage,.nums,.two,.pipe{grid-template-columns:1fr}
+ .nums,.two,.pipe{grid-template-columns:1fr}
  .pipe span{transform:rotate(90deg);padding:4px 0}
- .stage>div>.cells{width:100%;max-width:260px;margin:0 auto}.demo{padding:18px}
  .bar{grid-template-columns:7.6em 1fr 2.6em;font-size:14.5px}
  #field{height:92px}section{padding-top:52px}
 }
@@ -132,39 +116,13 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 
 <main class="wrap">
 <section aria-labelledby="h-vid">
-  <h2 id="h-vid">같은 장면, 다른 noise</h2>
-  <p class="intro">시뮬레이터의 머리 카메라 영상이다. 차이가 잘 보이는 장면과 둘 다 실패한 장면을 하나씩 골랐다.</p>
+  <h2 id="h-vid">noise가 바뀌면 결과도 바뀐다</h2>
+  <p class="intro">VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 장면에서 시작해도 어떤 noise를 쓰느냐에 따라 잡기도 하고 놓치기도 한다.</p>
   <figure class="clip">
-    <div class="who"><span>기본 noise</span><span>RL이 고른 noise</span></div>
-    <video src="videos/seed100136.mp4" poster="videos/seed100136.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="빨간 상자를 기본 noise는 놓치고 RL이 고른 noise는 잡는 영상"></video>
-    <figcaption><b>RL만 잡은 장면.</b> 기본 noise는 빨간 상자를 놓치고, RL이 고른 noise는 잡는다. 이 상황(seed 100136)의 전체 평가에서는 기본이 3번 중 1번, RL이 19번 중 15번 잡았다.</figcaption>
+    <div class="who"><span>기본 noise: 놓침</span><span>RL이 고른 noise: 잡음</span></div>
+    <video src="videos/red_box.mp4" poster="videos/red_box.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="빨간 상자를 기본 noise는 놓치고 RL이 고른 noise는 잡는 영상"></video>
+    <figcaption>시뮬레이터 카메라 영상 중 차이가 잘 보이는 장면(seed 100136)이다. 이 상황을 여러 번 평가했을 때 기본은 3번 중 1번, RL은 19번 중 15번 잡았다.</figcaption>
   </figure>
-  <figure class="clip">
-    <div class="who"><span>기본 noise</span><span>RL이 고른 noise</span></div>
-    <video src="videos/seed100233.mp4" poster="videos/seed100233.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="과자 상자를 기본 noise와 RL이 고른 noise가 모두 놓치는 영상"></video>
-    <figcaption><b>둘 다 놓친 장면.</b> 모든 상황이 해결되지는 않는다. 이 상황(seed 100233)의 전체 평가에서는 기본이 3번 중 0번, RL이 19번 중 4번 잡았다.</figcaption>
-  </figure>
-</section>
-
-<section aria-labelledby="h-try">
-  <h2 id="h-try">noise가 바뀌면 결과도 바뀐다</h2>
-  <p class="intro">VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 상황에서도 어떤 noise로 시작하느냐에 따라 잡기도 하고 놓치기도 한다. 직접 눌러보자.</p>
-  <div class="demo">
-    <div class="stage">
-      <div><p class="cap">초기 noise (32개)</p><div class="cells" id="cells"></div></div>
-      <div><p class="cap">VLA (고정)</p><div class="steps" id="steps"></div></div>
-      <div><p class="cap">로봇 동작</p><svg id="scene" viewBox="0 0 400 210" role="img" aria-label="집게가 물체로 움직이는 개념 그림">
-        <line x1="0" y1="180" x2="400" y2="180" stroke="#e4e3de" stroke-width="2"/>
-        <rect x="292" y="146" width="34" height="34" rx="5" fill="#eb6834" id="obj"/>
-        <path id="path" d="" fill="none" stroke="#8a8985" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
-        <g id="grip" transform="translate(50,50)"><path d="M0-22V-6M-19 18V-2a4 4 0 0 1 4-4H15a4 4 0 0 1 4 4V18" fill="none" stroke="#15171c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <text id="verdict" x="200" y="26" text-anchor="middle" font-size="19" font-weight="700" fill="#15171c"></text>
-      </svg></div>
-    </div>
-    <div class="ctrl"><button id="b0">기본: 무작위로 뽑기</button><button id="b1" class="rl">RL 정책이 고르기</button></div>
-    <p class="tally" id="tally" aria-live="polite">아직 시도하지 않았다.</p>
-    <p class="note" style="margin:6px 0 0">실제 로봇 영상이 아니라, 측정한 물체 잡기 성공률(기본 72%, RL 82%)로 만든 개념 그림이다.</p>
-  </div>
 </section>
 
 <section aria-label="핵심 결과">
@@ -261,40 +219,6 @@ function field(){
     g.fillRect(x,y,s-2,s-2);
   }
 }
-
-/* concept demo */
-var cells=[],steps=[],i,e;
-for(i=0;i<32;i++){e=document.createElement('i');$('cells').appendChild(e);cells.push(e)}
-for(i=0;i<10;i++){e=document.createElement('i');$('steps').appendChild(e);steps.push(e)}
-function gauss(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(6.2832*Math.random())}
-function mix(v){var a=Math.min(1,Math.abs(v)/1.6),c=v<0?[235,104,52]:[42,120,214],z=[228,227,222];
-  return 'rgb('+z.map(function(q,j){return Math.round(q+(c[j]-q)*a)}).join(',')+')'}
-var count=[[0,0],[0,0]],busy=false;
-function pt(t,x1,y1){var a=1-t,cx=150,cy=20;return[a*a*50+2*a*t*cx+t*t*x1,a*a*50+2*a*t*cy+t*t*y1]}
-function play(rl){
-  if(busy)return;busy=true;$('b0').disabled=$('b1').disabled=true;
-  cells.forEach(function(c){c.style.background=mix(gauss()*(rl?.21:1))});
-  var ok=Math.random()<(rl?.82:.72),off=ok?0:(Math.random()<.5?-1:1)*(40+Math.random()*14);
-  var x1=309+off,y1=150;
-  $('path').setAttribute('d','M50 50Q150 20 '+x1+' '+y1);$('path').setAttribute('stroke',rl?'#2a78d6':'#8a8985');
-  $('verdict').textContent='';$('obj').setAttribute('transform','');
-  var t0=null,D=calm?1:1100;
-  function frame(now){
-    if(t0===null)t0=now;
-    var t=Math.min(1,(now-t0)/D),a=Math.min(1,t/.4),b=Math.max(0,Math.min(1,(t-.4)/.45)),u=Math.max(0,(t-.85)/.15);
-    steps.forEach(function(s,j){s.className=j<a*10?'on':''});
-    var p=pt(b,x1,y1),lift=u*34;
-    $('grip').setAttribute('transform','translate('+p[0]+','+(p[1]-lift)+')');
-    if(ok)$('obj').setAttribute('transform','translate(0,'+(-lift)+')');
-    if(t<1){requestAnimationFrame(frame);return}
-    var k=rl?1:0;count[k][0]++;if(ok)count[k][1]++;
-    $('verdict').textContent=ok?'잡음':'놓침';$('verdict').setAttribute('fill',ok?'#1f4e8c':'#b5431a');
-    $('tally').textContent='기본 noise: '+count[0][0]+'번 중 '+count[0][1]+'번 잡음 / RL이 고른 noise: '+count[1][0]+'번 중 '+count[1][1]+'번 잡음';
-    busy=false;$('b0').disabled=$('b1').disabled=false;
-  }
-  requestAnimationFrame(frame);
-}
-$('b0').onclick=function(){play(false)};$('b1').onclick=function(){play(true)};
 
 /* results */
 var BAR={object:[.72,.74,.74,.82,.92],handle:[.55,.46,.52,.54,.69]};
