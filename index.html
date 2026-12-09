@@ -36,6 +36,11 @@ h2{margin:0 0 14px;font-size:clamp(23px,3vw,30px);line-height:1.35;font-weight:7
 h3{margin:38px 0 8px;font-size:19px;line-height:1.45;text-align:center}
 p{margin:0 0 14px}
 .note{color:var(--ink2);font-size:15px;line-height:1.65;text-align:center;text-wrap:balance}
+/* robot clips */
+.clip{margin:30px 0 0}
+.who{display:grid;grid-template-columns:1fr 1fr;margin:0 0 8px;text-align:center;font-size:15.5px;font-weight:600}
+.who span:last-child{color:var(--blue)}
+.clip video{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
 /* try it */
 .demo{margin-top:20px;padding:24px;background:var(--wash);border-radius:14px}
 .stage{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:14px;align-items:stretch}
@@ -126,6 +131,21 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 </header>
 
 <main class="wrap">
+<section aria-labelledby="h-vid">
+  <h2 id="h-vid">같은 장면, 다른 noise</h2>
+  <p class="intro">시뮬레이터의 머리 카메라 영상이다. 차이가 잘 보이는 장면과 둘 다 실패한 장면을 하나씩 골랐다.</p>
+  <figure class="clip">
+    <div class="who"><span>기본 noise</span><span>RL이 고른 noise</span></div>
+    <video src="videos/seed100136.mp4" poster="videos/seed100136.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="빨간 상자를 기본 noise는 놓치고 RL이 고른 noise는 잡는 영상"></video>
+    <figcaption><b>RL만 잡은 장면.</b> 기본 noise는 빨간 상자를 놓치고, RL이 고른 noise는 잡는다. 이 상황(seed 100136)의 전체 평가에서는 기본이 3번 중 1번, RL이 19번 중 15번 잡았다.</figcaption>
+  </figure>
+  <figure class="clip">
+    <div class="who"><span>기본 noise</span><span>RL이 고른 noise</span></div>
+    <video src="videos/seed100233.mp4" poster="videos/seed100233.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="과자 상자를 기본 noise와 RL이 고른 noise가 모두 놓치는 영상"></video>
+    <figcaption><b>둘 다 놓친 장면.</b> 모든 상황이 해결되지는 않는다. 이 상황(seed 100233)의 전체 평가에서는 기본이 3번 중 0번, RL이 19번 중 4번 잡았다.</figcaption>
+  </figure>
+</section>
+
 <section aria-labelledby="h-try">
   <h2 id="h-try">noise가 바뀌면 결과도 바뀐다</h2>
   <p class="intro">VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 상황에서도 어떤 noise로 시작하느냐에 따라 잡기도 하고 놓치기도 한다. 직접 눌러보자.</p>
@@ -307,6 +327,7 @@ function show(k){
   seeds();
 }
 document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-k'))}});
+if(calm)document.querySelectorAll('video').forEach(function(v){v.removeAttribute('autoplay');v.pause()});
 field();show('object');
 var last=window.innerWidth;
 window.addEventListener('resize',function(){if(window.innerWidth===last)return;last=window.innerWidth;field();seeds()});
