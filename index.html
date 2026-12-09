@@ -122,7 +122,12 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
   <figure class="clip">
     <div class="who"><span>기본 noise: 놓침</span><span>RL이 고른 noise: 잡음</span></div>
     <video src="videos/red_box.mp4" poster="videos/red_box.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="빨간 상자를 기본 noise는 놓치고 RL이 고른 noise는 잡는 영상"></video>
-    <figcaption>시뮬레이터 카메라 영상 중 차이가 잘 보이는 장면(seed 100136)이다. 이 상황을 여러 번 평가했을 때 기본은 3번 중 1번, RL은 19번 중 15번 잡았다.</figcaption>
+    <figcaption><b>물체 잡기.</b> 시뮬레이터 카메라 영상 중 차이가 잘 보이는 장면(seed 100136)이다. 이 상황을 여러 번 평가했을 때 기본은 3번 중 1번, RL은 19번 중 15번 잡았다.</figcaption>
+  </figure>
+  <figure class="clip">
+    <div class="who"><span>기본 noise: 손잡이 놓침</span><span>RL이 고른 noise: 잡고 서랍 염</span></div>
+    <video src="videos/drawer_handle.mp4" poster="videos/drawer_handle.jpg" width="1296" height="480" autoplay muted loop playsinline controls preload="metadata" aria-label="서랍 손잡이를 기본 noise는 놓치고 RL이 고른 noise는 잡아서 서랍을 여는 영상"></video>
+    <figcaption><b>손잡이 잡기.</b> 기본은 3번 모두 놓쳤고 RL은 19번 모두 잡은 seed(100127)다. 다만 손잡이 잡기는 전체로 보면 개선되지 않았다(26개 seed 중 6개 좋아지고 8개 나빠짐). 이 장면은 좋아진 seed 중 하나다.</figcaption>
   </figure>
 </section>
 
