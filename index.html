@@ -15,9 +15,9 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.75 "IBM Plex Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 a{color:var(--blue-ink)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
 #field{display:block;width:100%;height:132px}
-header{padding:36px 0 8px;text-align:center}
+header.wrap{padding-top:36px;padding-bottom:8px;text-align:center}
 .course{margin:0 0 14px;color:var(--ink2);font-size:15px}
 h1{margin:0 auto;max-width:17em;font-size:clamp(28px,5vw,46px);line-height:1.28;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .en{margin:12px 0 0;color:var(--ink2);font-size:clamp(16px,2.2vw,20px)}
@@ -29,75 +29,80 @@ h1{margin:0 auto;max-width:17em;font-size:clamp(28px,5vw,46px);line-height:1.28;
 .btn.alt{background:var(--wash);color:var(--ink)}
 .btn.alt:hover{background:var(--line)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.lead{max-width:38em;margin:36px auto 0;font-size:18px;text-align:left}
+.lead{max-width:40em;margin:36px auto 0;font-size:18px;text-wrap:balance}
+.intro{max-width:44em;margin:0 auto 22px;text-align:center;text-wrap:balance}
 section{padding:64px 0 0}
-h2{margin:0 0 14px;font-size:clamp(23px,3vw,30px);line-height:1.35;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
-h3{margin:30px 0 6px;font-size:19px;line-height:1.45}
-p{margin:0 0 14px;max-width:42em}
-.note{color:var(--ink2);font-size:15px;line-height:1.65}
+h2{margin:0 0 14px;font-size:clamp(23px,3vw,30px);line-height:1.35;font-weight:700;letter-spacing:-.015em;text-align:center;text-wrap:balance}
+h3{margin:38px 0 8px;font-size:19px;line-height:1.45;text-align:center}
+p{margin:0 0 14px}
+.note{color:var(--ink2);font-size:15px;line-height:1.65;text-align:center;text-wrap:balance}
 /* try it */
 .demo{margin-top:20px;padding:24px;background:var(--wash);border-radius:14px}
-.stage{display:grid;grid-template-columns:220px 150px 1fr;gap:20px;align-items:center}
-.cap{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink2)}
+.stage{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:14px;align-items:stretch}
+.stage>div{display:flex;flex-direction:column;background:#fff;border-radius:10px;padding:14px 16px}
+.stage>div>:last-child{margin:auto 0}
+.cap{margin:0 0 10px;text-align:center;font-size:14px;font-weight:600;color:var(--ink2)}
 .cells{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
 .cells i{aspect-ratio:1;border-radius:3px;background:#dcdbd6}
 .steps{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-.steps i{height:34px;border-radius:3px;background:#dcdbd6}
+.steps i{height:56px;border-radius:3px;background:#dcdbd6}
 .steps i.on{background:var(--ink)}
-#scene{display:block;width:100%;height:auto;background:#fff;border-radius:10px}
-.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0}
+#scene{display:block;width:100%;height:auto}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0 0}
 button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:10px 16px;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--muted)}
 button.rl{background:var(--blue);color:#fff;box-shadow:none}
 button:hover{filter:brightness(.95)}
 button:disabled{opacity:.55;cursor:default}
-.tally{margin:12px 0 0;font-size:15px;font-variant-numeric:tabular-nums}
+.tally{margin:12px 0 0;text-align:center;font-size:15px;font-variant-numeric:tabular-nums}
 /* headline numbers */
-.nums{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:28px;margin:8px 0 0}
-.nums div{border-top:2px solid var(--ink);padding-top:12px}
-.big{display:block;font-size:clamp(34px,5.4vw,54px);line-height:1.1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:8px 0 0;text-align:center}
+.nums div{border-top:2px solid var(--ink);padding-top:18px}
+.big{display:block;font-size:clamp(34px,4.6vw,44px);line-height:1.1;white-space:nowrap;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .nums div:first-child .big{color:var(--blue)}
-.nums small{display:block;margin-top:8px;font-size:15px;line-height:1.55;color:var(--ink2)}
+.nums small{display:block;max-width:17em;margin:8px auto 0;text-wrap:balance;font-size:15px;line-height:1.55;color:var(--ink2)}
 /* pipeline */
-.pipe{display:grid;grid-template-columns:1fr 28px 1.15fr 28px 1fr;align-items:center;margin:22px 0}
-.pipe>div{background:var(--wash);border-radius:10px;padding:16px 18px;height:100%}
+.pipe{display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;align-items:stretch;margin:22px 0;text-align:center}
+.pipe>div{background:var(--wash);border-radius:10px;padding:18px;display:flex;flex-direction:column;justify-content:center}
 .pipe>div.pick{background:var(--blue-wash);color:var(--blue-ink)}
 .pipe b{display:block;font-size:17px}
-.pipe small{font-size:14.5px;line-height:1.5;display:block;opacity:.85}
-.pipe span{text-align:center;color:var(--muted);font-size:20px}
+.pipe small{margin-top:4px;font-size:14.5px;line-height:1.5;display:block;opacity:.85;text-wrap:balance}
+.pipe span{align-self:center;color:var(--muted);font-size:20px}
 .scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.6}
-th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;border-top:1px solid var(--line);font-size:16px;line-height:1.6}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
 th{font-weight:600;white-space:nowrap;width:8em}
 /* results */
-.seg{display:inline-flex;padding:4px;border-radius:10px;background:var(--wash);gap:4px;margin:4px 0 18px}
+.seg{display:flex;width:max-content;padding:4px;border-radius:10px;background:var(--wash);gap:4px;margin:4px auto 18px}
 .seg button{box-shadow:none;background:transparent;color:var(--ink2);padding:7px 16px}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
-.verdict{font-size:20px;font-weight:600;margin:0 0 16px}
-.bar{display:grid;grid-template-columns:11.5em 1fr 3.2em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px;line-height:1.4}
+.verdict{font-size:20px;font-weight:600;margin:0 0 18px;text-align:center;text-wrap:balance}
+.bar{display:grid;grid-template-columns:10em 1fr 2.6em;gap:12px;align-items:center;margin:9px 0;font-size:15.5px;line-height:1.4}
 .bar .track{height:22px}
 .bar .fill{height:100%;border-radius:0 4px 4px 0;background:var(--muted);transition:width .45s ease}
-.bar.v2 .fill{background:var(--orange)}.bar.v3 .fill{background:var(--blue)}.bar.cap .fill{background:#cfcec9}
-.bar b{font-variant-numeric:tabular-nums}
+.bar.v2 .fill{background:var(--orange)}.bar.v3 .fill{background:var(--blue)}.bar.best .fill{background:#cfcec9}
+.bar span:first-child,.bar b{text-align:right}.bar b{font-variant-numeric:tabular-nums}
 .bar.v3 span:first-child{font-weight:700}
 #seeds{position:relative;margin-top:10px}
 #seeds svg{display:block;width:100%}
-.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14.5px;color:var(--ink2);margin:4px 0 0}
+.key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;font-size:14.5px;color:var(--ink2);margin:4px 0 0}
 .key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.5;padding:7px 11px;border-radius:7px;opacity:0;white-space:nowrap}
-figure{margin:22px 0 0}
+figure{margin:36px 0 0}
 figure img{width:100%;height:auto;display:block}
-figcaption{margin-top:8px;font-size:15px;line-height:1.6;color:var(--ink2)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}
-ul{margin:0 0 14px;padding-left:1.15em;max-width:42em}
+figcaption{max-width:48em;margin:10px auto 0;text-align:center;text-wrap:balance;font-size:15px;line-height:1.6;color:var(--ink2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two>div,ul{background:var(--wash);border-radius:10px;padding:22px 24px}
+.two h3{margin:0 0 8px}.two p{margin:0}
+ul{margin:0;padding-left:44px}
 li{margin:5px 0}
 pre{margin:14px 0;padding:18px 20px;background:var(--ink);color:#f1f1ee;border-radius:10px;overflow-x:auto;font:400 14px/1.75 ui-monospace,"SFMono-Regular",Consolas,monospace}
-footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2)}
+footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font-size:15px;color:var(--ink2);text-align:center;text-wrap:balance}
 @media(max-width:760px){
  body{font-size:16px}
  .stage,.nums,.two,.pipe{grid-template-columns:1fr}
  .pipe span{transform:rotate(90deg);padding:4px 0}
- .cells{max-width:260px}.demo{padding:18px}
- .bar{grid-template-columns:7.6em 1fr 2.8em;font-size:14.5px}
+ .stage>div>.cells{width:100%;max-width:260px;margin:0 auto}.demo{padding:18px}
+ .bar{grid-template-columns:7.6em 1fr 2.6em;font-size:14.5px}
  #field{height:92px}section{padding-top:52px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -123,18 +128,18 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 <main class="wrap">
 <section aria-labelledby="h-try">
   <h2 id="h-try">noise가 바뀌면 결과도 바뀐다</h2>
-  <p>VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 상황에서도 어떤 noise로 시작하느냐에 따라 잡기도 하고 놓치기도 한다. 직접 눌러보자.</p>
+  <p class="intro">VLA는 noise 32개에서 출발해 10단계 계산을 거쳐 로봇 동작을 만든다. 같은 상황에서도 어떤 noise로 시작하느냐에 따라 잡기도 하고 놓치기도 한다. 직접 눌러보자.</p>
   <div class="demo">
     <div class="stage">
       <div><p class="cap">초기 noise (32개)</p><div class="cells" id="cells"></div></div>
       <div><p class="cap">VLA (고정)</p><div class="steps" id="steps"></div></div>
-      <svg id="scene" viewBox="0 0 400 210" role="img" aria-label="집게가 물체로 움직이는 개념 그림">
+      <div><p class="cap">로봇 동작</p><svg id="scene" viewBox="0 0 400 210" role="img" aria-label="집게가 물체로 움직이는 개념 그림">
         <line x1="0" y1="180" x2="400" y2="180" stroke="#e4e3de" stroke-width="2"/>
         <rect x="292" y="146" width="34" height="34" rx="5" fill="#eb6834" id="obj"/>
         <path id="path" d="" fill="none" stroke="#8a8985" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round"/>
         <g id="grip" transform="translate(50,50)"><path d="M0-22V-6M-19 18V-2a4 4 0 0 1 4-4H15a4 4 0 0 1 4 4V18" fill="none" stroke="#15171c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
-        <text id="verdict" x="16" y="30" font-size="19" font-weight="700" fill="#15171c"></text>
-      </svg>
+        <text id="verdict" x="200" y="26" text-anchor="middle" font-size="19" font-weight="700" fill="#15171c"></text>
+      </svg></div>
     </div>
     <div class="ctrl"><button id="b0">기본: 무작위로 뽑기</button><button id="b1" class="rl">RL 정책이 고르기</button></div>
     <p class="tally" id="tally" aria-live="polite">아직 시도하지 않았다.</p>
@@ -152,7 +157,7 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 
 <section aria-labelledby="h-method">
   <h2 id="h-method">방법: noise를 고르는 일을 강화학습 문제로</h2>
-  <p>DSRL(Wagenmaker et al., CoRL 2025)을 따라 VLA의 가중치는 그대로 두고 초기 noise 공간에서 강화학습을 한다. 알고리즘은 SAC이고 직접 구현했다.</p>
+  <p class="intro">DSRL(Wagenmaker et al., CoRL 2025)을 따라 VLA의 가중치는 그대로 두고 초기 noise 공간에서 강화학습을 한다. 알고리즘은 SAC이고 직접 구현했다.</p>
   <div class="pipe">
     <div class="pick"><b>RL 정책 (SAC)</b><small>카메라 이미지와 팔 상태를 보고 noise 32개를 고른다</small></div><span aria-hidden="true">→</span>
     <div><b>VLA (고정)</b><small>그 noise에서 출발해 10단계 계산으로 동작을 만든다</small></div><span aria-hidden="true">→</span>
@@ -185,8 +190,8 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 <section aria-labelledby="h-fail">
   <h2 id="h-fail">두 번의 실패에서 배운 것</h2>
   <div class="two">
-    <div><h3 style="margin-top:8px">멈춤을 벌하지 않자 학습이 무너졌다</h3><p>처음에는 판정 없이 멈춘 잡기를 학습에서 뺐다. 그러자 정책은 noise를 극단값으로 몰아 로봇을 멈추게 했고, 물체 잡기가 0.88에서 0.04로 떨어졌다. 멈춘 잡기도 실패로 처리해서 해결했다.</p></div>
-    <div><h3 style="margin-top:8px">논문 설정 그대로는 불안정했다</h3><p>SAC v2는 RL seed 3개 중 1개에서 Q값이 1,000만 이상으로 발산했다. 안정된 log 확률 계산, gradient clipping, 엔트로피 하한을 더한 v3는 3개 모두 안정적이었다.</p></div>
+    <div><h3>멈춤을 벌하지 않자 학습이 무너졌다</h3><p>처음에는 판정 없이 멈춘 잡기를 학습에서 뺐다. 그러자 정책은 noise를 극단값으로 몰아 로봇을 멈추게 했고, 물체 잡기가 0.88에서 0.04로 떨어졌다. 멈춘 잡기도 실패로 처리해서 해결했다.</p></div>
+    <div><h3>논문 설정 그대로는 불안정했다</h3><p>SAC v2는 RL seed 3개 중 1개에서 Q값이 1,000만 이상으로 발산했다. 안정된 log 확률 계산, gradient clipping, 엔트로피 하한을 더한 v3는 3개 모두 안정적이었다.</p></div>
   </div>
   <figure><img src="figures/fig4_stall_bug.png" alt="v1 학습의 성공률 붕괴와 noise 포화 그래프" loading="lazy"><figcaption>멈춤을 벌하지 않은 v1. 성공률이 무너지면서(왼쪽) noise가 경계값으로 몰린다(오른쪽).</figcaption></figure>
   <figure><img src="figures/fig6_stability.png" alt="학습 중 Q값 그래프" loading="lazy"><figcaption>학습 중 Q값(로그 축). v3 3개는 안정적이고, v2 1개와 관측을 지운 run은 발산한다.</figcaption></figure>
@@ -203,7 +208,7 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 
 <section aria-labelledby="h-run">
   <h2 id="h-run">직접 실행해보기</h2>
-  <p>로봇 없이도 보고서의 수치를 다시 계산하고, 모의 시뮬레이터로 학습부터 평가까지 돌려볼 수 있다.</p>
+  <p class="intro">로봇 없이도 보고서의 수치를 다시 계산하고, 모의 시뮬레이터로 학습부터 평가까지 돌려볼 수 있다.</p>
 <pre>git clone https://github.com/wjlee02/RL-project.git
 cd RL-project
 pip install -r requirements.txt
@@ -273,7 +278,7 @@ $('b0').onclick=function(){play(false)};$('b1').onclick=function(){play(true)};
 
 /* results */
 var BAR={object:[.72,.74,.74,.82,.92],handle:[.55,.46,.52,.54,.69]};
-var LAB=['기본 VLA noise','무작위 noise','SAC v2 (논문 설정)','SAC v3 (안정화)','상한: 6개 중 최선'],CLS=['','','v2','v3','cap'];
+var LAB=['기본 VLA noise','무작위 noise','SAC v2 (논문 설정)','SAC v3 (안정화)','상한: 6개 중 최선'],CLS=['','','v2','v3','best'];
 var VER={object:'기본 대비 +10.4%p (p = 0.021). 26개 seed 중 9개 개선, 1개 악화',handle:'기본 대비 −1.1%p로 유의한 차이가 없다 (p = 0.79). 6개 개선, 8개 악화'};
 var SEED={"object":[[100092,0.0,0.211],[100233,0.0,0.211],[100082,0.0,0.316],[100224,0.0,0.526],[100269,0.333,0.421],[100203,0.333,0.526],[100136,0.333,0.789],[100286,0.333,0.947],[100123,0.667,0.579],[100190,0.667,0.842],[100021,1.0,1.0],[100076,1.0,1.0],[100154,1.0,1.0],[100182,1.0,1.0],[100202,1.0,1.0],[100256,1.0,1.0],[100280,1.0,1.0],[100287,1.0,1.0],[100066,1.0,1.0],[100105,1.0,1.0],[100127,1.0,1.0],[100146,1.0,1.0],[100174,1.0,1.0],[100268,1.0,1.0],[100277,1.0,1.0],[100288,1.0,1.0]],"handle":[[100021,0.0,0.0],[100280,0.0,0.0],[100277,0.0,0.0],[100174,0.0,0.158],[100182,0.0,0.737],[100146,0.0,0.789],[100127,0.0,1.0],[100256,0.333,0.0],[100105,0.333,0.0],[100269,0.333,0.211],[100233,0.333,0.316],[100082,0.333,0.368],[100288,0.333,0.684],[100123,0.667,0.053],[100268,0.667,0.579],[100287,1.0,0.0],[100066,1.0,0.158],[100076,1.0,1.0],[100092,1.0,1.0],[100136,1.0,1.0],[100154,1.0,1.0],[100202,1.0,1.0],[100224,1.0,1.0],[100190,1.0,1.0],[100203,1.0,1.0],[100286,1.0,1.0]]};
 var kind='object',rows=LAB.map(function(l,j){
