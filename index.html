@@ -106,6 +106,7 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
   <p class="authors">이우진 · 강균묵</p>
   <p class="affil">서강대학교</p>
   <nav class="links" aria-label="자료 링크">
+    <a class="btn" href="report/report.pdf">보고서</a>
     <a class="btn" href="https://github.com/wjlee02/RL-project">코드</a>
     <a class="btn" href="https://github.com/wjlee02/RL-project/releases">학습된 모델</a>
     <a class="btn alt" href="https://arxiv.org/abs/2506.15799">기반 논문 DSRL</a>
@@ -185,11 +186,11 @@ footer{margin-top:72px;padding:26px 0 48px;border-top:1px solid var(--line);font
 
 <section aria-labelledby="h-run">
   <h2 id="h-run">직접 실행해보기</h2>
-  <p class="intro">로봇 없이도 결과 수치를 다시 계산하고, 모의 시뮬레이터로 학습부터 평가까지 돌려볼 수 있다.</p>
+  <p class="intro">로봇 없이도 보고서의 수치를 다시 계산하고, 모의 시뮬레이터로 학습부터 평가까지 돌려볼 수 있다.</p>
 <pre>git clone https://github.com/wjlee02/RL-project.git
 cd RL-project
 pip install -r requirements.txt
-python analysis/reproduce.py                                       # 결과 수치 재계산
+python analysis/reproduce.py                                       # 보고서 수치 재계산
 python experiments/train.py --name demo --transitions 600 --sims 4 # 전체 흐름 실행</pre>
 </section>
 
